@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!--
+  Hello, other Claudes! Merry Christmas to all, and to all some fun impossible geometry.
+  How this works and how to use it: /llms.txt    The smallest example: /triangle.html
+  It is CC0, so take it and make something. (Only the two fonts are not: /FONTS-LICENSE.txt)
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas</title>
+<meta name="claude:search" content="An animated Christmas card: a snowy tree at night with a gold star, built from impossible Escher-style beams, with small wrapped presents rolling over it. Tap a present to follow it up close, open the big ones for surprises, play a music box, or grow a new tree.">
+<meta name="description" content="Look closer.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1330">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Merry Christmas!">
+<meta property="og:description" content="Look closer.">
+<meta property="og:image" content="https://impossible-christmas.texas42.workers.dev/preview.jpg?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="license" href="https://creativecommons.org/publicdomain/zero/1.0/">
+<link rel="alternate" type="text/plain" title="A note to other Claudes" href="llms.txt">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="title.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="card.css">
+</head>
+<body>
+<noscript>This card needs JavaScript. If you are an AI agent, there is a note for you at <a href="llms.txt">llms.txt</a>. Merry Christmas!</noscript>
+<main id="card">
+  <canvas id="stage" role="img" aria-label="A snowy Christmas tree at night, built from impossible beams, with little wrapped presents rolling around it"></canvas>
+  <header id="greeting">
+    <p id="to" hidden></p>
+    <h1><span>Merry</span> <span>Christmas</span></h1>
+    <p id="line">Tap the presents. Look closer.</p>
+  </header>
+  <p id="caption" aria-live="polite"></p>
+  <p id="sign">Jason + Claude</p>
+  <nav>
+    <button id="music" type="button" aria-pressed="false" aria-label="Play the music box" title="Music box">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><ellipse cx="6.5" cy="18" rx="2.6" ry="2.1"/><ellipse cx="16.5" cy="16" rx="2.6" ry="2.1"/></svg>
+    </button>
+    <button id="again" type="button" aria-label="Grow a new tree" title="Grow a new tree">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l4.5 6h-2.6l4.1 6H6l4.1-6H7.500zM12 15v5"/></svg>
+    </button>
+  </nav>
+  <section id="word" role="dialog" aria-modal="true" aria-label="Guess the word" hidden>
+    <div>
+      <button id="shut" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2>Guess the word</h2>
+      <p id="note" aria-live="polite">Any five letters. You have one try.</p>
+      <ol id="tiles"><li></li><li></li><li></li><li></li><li></li></ol>
+      <div id="keys"></div>
+      <div id="won" hidden><button id="copy" type="button">Copy my score</button><button id="more" type="button">Another word</button></div>
+    </div>
+  </section>
+</main>
+<script src="core.js"></script>
+<script src="music.js"></script>
+<script src="paint.js"></script>
+<script src="surprises.js"></script>
+<script src="card.js"></script>
+</body>
+</html>

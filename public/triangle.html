@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- The smallest useful example of core.js: a Penrose triangle with boxes rolling round it. CC0, take it. -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An impossible triangle</title>
+<style>body { margin: 0; background: #0f1c4a; } canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; }</style>
+<canvas id="c" role="img" aria-label="Boxes rolling round an impossible triangle"></canvas>
+<script src="core.js"></script>
+<script>
+// 1. A world is a graph. Go one beam along x, one along y, one along z: on screen you are back where you began.
+const E = Escher, L = 7;
+const world = E.worldFromGraph(L,
+  [{ i: 0, j: 0 }, { i: 1, j: 0 }, { i: 1, j: 1 }],
+  [{ from: 0, dir: 0, to: 1 }, { from: 1, dir: 2, to: 2 }, { from: 2, dir: 4, to: 0 }]);
+
+// 2. What does the eye see, and where can a box go?
+const seen = E.resolve(world), walk = E.buildWalk(world), rand = E.rng(7), boxes = E.spawnBoxes(world, walk, 4, rand);
+
+const cv = document.getElementById('c'), g = cv.getContext('2d'), sheet = document.createElement('canvas'), h = sheet.getContext('2d');
+let u, ox, oy; // size of a cell, and where tile (0, 0) sits
+const at = (a, b) => [ox + (a - b) * u * E.S3, oy + (a + b) * u / 2]; // tile to page
+const shape = (k, pts) => { k.beginPath(); pts.forEach((p, i) => i ? k.lineTo(...p) : k.moveTo(...p)); k.closePath(); };
+const fill = (k, pts, c) => { shape(k, pts); k.fillStyle = k.strokeStyle = c; k.lineWidth = 1; k.fill(); k.stroke(); };
+
+function drawWorld() {
+  for (const t of seen.tris) fill(g, t.v.map(p => at(...p)), ['#f3f6ff', '#5d8f78', '#2c5f4b'][t.face]); // top, right, left
+  g.strokeStyle = '#0b1230'; g.lineWidth = u * .07; g.lineCap = 'round';
+  for (const l of seen.lines) { g.beginPath(); g.moveTo(...at(...l.p)); g.lineTo(...at(...l.q)); g.stroke(); }
+}
+function drawBox(b, pose) {
+  // 3. A pose lives in the chart of one cell, so add that cell's tile to put it on the page.
+  const pts = pose.verts.map(v => at(world.a[pose.s] + v[0] - v[2], world.b[pose.s] + v[1] - v[2]));
+  h.clearRect(0, 0, sheet.width, sheet.height);
+  for (const n of pose.normals) {
+    if (n[0] + n[1] + n[2] < 1e-6) continue; // facing away
+    const far = pose.verts.map(v => v[0] * n[0] + v[1] * n[1] + v[2] * n[2]), max = Math.max(...far), f = pts.filter((_, i) => far[i] > max - 1e-6);
+    const mx = f.reduce((s, p) => s + p[0], 0) / 4, my = f.reduce((s, p) => s + p[1], 0) / 4;
+    f.sort((p, q) => Math.atan2(p[1] - my, p[0] - mx) - Math.atan2(q[1] - my, q[0] - mx));
+    fill(h, f, `hsl(${b.id * 85} 75% ${34 + 24 * Math.max(0, n[2]) + 10 * Math.max(0, n[0])}%)`);
+  }
+  // 4. Cut away whatever stands in front. The fill must be fully opaque.
+  h.globalCompositeOperation = 'destination-out';
+  for (const c of E.cellsInFront(world, pose)) for (const t of seen.patch[c].tris) fill(h, t.v.map(p => at(...p)), '#000');
+  h.globalCompositeOperation = 'source-over';
+  g.drawImage(sheet, 0, 0);
+}
+
+// 5. Plan a step for every box, show it, finish it, repeat.
+const STEP = 420; let began = performance.now();
+E.planTick(world, walk, boxes, rand);
+function frame(now) {
+  if (now - began >= STEP) { E.finishTick(world, boxes); E.planTick(world, walk, boxes, rand); began = now; }
+  if (cv.width !== innerWidth || cv.height !== innerHeight) {
+    cv.width = sheet.width = innerWidth; cv.height = sheet.height = innerHeight; u = Math.min(innerWidth, innerHeight) / (L + 5);
+    ox = innerWidth / 2 - (seen.tris.reduce((s, t) => s + t.v[0][0] - t.v[0][1], 0) / seen.tris.length) * u * E.S3;
+    oy = innerHeight / 2 - (seen.tris.reduce((s, t) => s + t.v[0][0] + t.v[0][1], 0) / seen.tris.length) * u / 2;
+  }
+  g.clearRect(0, 0, cv.width, cv.height); drawWorld();
+  const t = Math.max(0, Math.min(1, (now - began) / STEP)), poses = boxes.map(b => E.boxPose(b, t));
+  for (const i of E.orderBoxes(world, boxes, poses)) drawBox(boxes[i], poses[i]); // back to front
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</html>

@@ -1,0 +1,10 @@
+// real-time behaviour: frame rate, taps, music, and the close-up, in each browser
+const S=process.argv[2];(async()=>{const run=async(name,pw,opt)=>{const b=await pw.launch(opt);const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,hasTouch:true});const p=await c.newPage();p.on('pageerror',e=>console.log(name,'ERR',e.message));
+await p.goto('http://localhost:4642/',{waitUntil:'domcontentloaded',timeout:10000});await p.waitForFunction(()=>window.__card&&__card.V);
+const fps=()=>p.evaluate(()=>new Promise(r=>{let n=0,t=performance.now(),l=t,w=0;const f=x=>{n++;w=Math.max(w,x-l);l=x;x-t>2500?r({fps:Math.round(n*1000/(x-t)),worstMs:Math.round(w)}):requestAnimationFrame(f)};requestAnimationFrame(f)}));
+const intro=await fps();await p.waitForTimeout(4200);const rest=await fps();
+const at=await p.evaluate(()=>{const V=__card.V,b=__card.T.boxes.filter(b=>b.x).sort((p,q)=>(q.f===4)-(p.f===4))[0];return[b.x,b.y]});await p.touchscreen.tap(at[0],at[1]);await p.waitForTimeout(300);const followed=await p.evaluate(()=>!!__card.cam.who);await p.waitForTimeout(2600);const close=await fps();await p.screenshot({path:`${S}/live-${name}.png`});
+await p.keyboard.press('Escape');await p.click('#music');await p.waitForTimeout(1500);const m=await p.evaluate(()=>({on:Music.on,beat:Music.beat}));await p.click('#again');await p.waitForTimeout(500);const back=await p.evaluate(()=>!__card.cam.who);
+console.log(name,JSON.stringify({intro,rest,close,followed,back,m}));
+if(name==='chrome')console.log('music',JSON.stringify(await p.evaluate(async()=>{const b=await Music.render(40);let k=0,q=0,c=0;const d=b.getChannelData(0);for(const x of d){k=Math.max(k,Math.abs(x));q+=x*x;if(Math.abs(x)>.99)c++}return{peak:+k.toFixed(2),rms:+Math.sqrt(q/d.length).toFixed(3),clipped:c}})));await b.close()};
+await Promise.all([run('chrome',require(process.env.PW||'playwright').chromium,{channel:'chrome'}),run('webkit',require(process.env.WK||'playwright').webkit,{})].filter(Boolean).map(x=>x.catch(e=>console.log('FAIL',e.message.slice(0,300)))))})()
